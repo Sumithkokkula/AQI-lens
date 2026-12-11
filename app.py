@@ -30,7 +30,7 @@ def load_data():
         grid_df = pd.read_csv("predictions.csv")
         sensors = get_sensor_readings()
         return grid_df, sensors
-    return train_and_predict()[:2]
+    return train_and_predict()[:2] 
 
 st.title("AQI Lens — Hyderabad")
 st.caption("Hyperlocal air quality predictions at 100m resolution using satellite NO₂ data + XGBoost")
@@ -39,7 +39,7 @@ with st.spinner("Running model and loading predictions..."):
     grid_df, sensors = load_data()
 
 city_avg = round(grid_df["predicted_aqi"].mean(), 1)
-worst_aqi = round(grid_df["predicted_aqi"].max(), 1)
+worst_aqi = round(grid_df["predicted_aqi"].max(), 1)   
 best_aqi  = round(grid_df["predicted_aqi"].min(), 1)
 worst_loc = sensors.loc[sensors["aqi"].idxmax(), "name"]
 best_loc  = sensors.loc[sensors["aqi"].idxmin(), "name"]
