@@ -1,8 +1,12 @@
-
+# Virtual environments
 venv/
+.venv/
 
- __pycache__/
+# Python cache
+__pycache__/
 *.pyc
+
+# OS / secrets / outputs
 .DS_Store
-predictions.csv
 .env
+predictions.csv
