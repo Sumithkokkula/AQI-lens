@@ -1,10 +1,9 @@
-#  AQI Lens Hyperlocal Air Quality Predictor  
+# AQI Lens: Hyperlocal Air Quality Predictor  
 
 <p align="center">
   <img src="https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white"/>
   <img src="https://img.shields.io/badge/XGBoost-AA4A44?style=for-the-badge&logo=xgboost&logoColor=white"/>
   <img src="https://img.shields.io/badge/Streamlit-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white"/>
-  <img src="https://img.shields.io/badge/GeoPandas-139C5A?style=for-the-badge&logo=python&logoColor=white"/>
 </p>
 Predicts street-level air quality at **100m resolution** across Hyderabad including areas with **zero physical sensors** by fusing satellite NO₂ data with ground sensor readings using XGBoost regression.
 
@@ -76,7 +75,7 @@ with real-time Folium heatmap + sensor station panel
 | ML Model | XGBoost (Gradient Boosted Regression) |
 | Web App | Streamlit |
 | Map Visualization | Folium + Leaflet |
-| Geospatial Processing | GeoPandas |
+| Geospatial Grid | NumPy (100m lat/lon grid) |
 | Data Processing | Pandas, NumPy |
 | Satellite Data | Sentinel-5P (simulated; production uses Google Earth Engine) |
 
