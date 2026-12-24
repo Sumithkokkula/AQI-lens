@@ -13,7 +13,7 @@ Predicts street-level air quality at **100m resolution** across Hyderabad includ
 
 ### City AQI Heatmap
 ![City AQI Heatmap — Hyderabad at 100m resolution](aqi_heatmap.png)
-*Interactive heatmap showing predicted AQI across Hyderabad. Orange = Moderate (101–200), Green = Good/Satisfactory. Blue pins = CPCB sensor stations with live readings.*
+*Interactive heatmap showing predicted AQI across Hyderabad. Orange = Moderate (101–200), Green = Good/Satisfactory. Blue pins = the 12 CPCB sensor station locations.*
 
 ### Feature Importance & Raw Prediction Data
 ![Feature Importance and Raw Prediction Data](aqi_feature_importance.png)
@@ -51,7 +51,7 @@ XGBoost Regression Model
 (trained on sensor cells, predicts all 3,600 cells)
         ↓
 Interactive Streamlit Dashboard
-with real-time Folium heatmap + sensor station panel
+with Folium heatmap + sensor station panel
 ```
 
 ---
@@ -59,9 +59,9 @@ with real-time Folium heatmap + sensor station panel
 ## Key Features
 
 - **City-wide AQI heatmap** at 100m spatial resolution across Hyderabad
--  **Live sensor station panel** — real-time AQI readings from all 12 CPCB stations
+-  **Sensor station panel**: AQI at all 12 CPCB station locations (currently simulated around each station's typical level)
 -  **ML-powered prediction** for sensor-absent areas using XGBoost
--  **Satellite data integration** — Sentinel-5P NO₂ readings via Google Earth Engine
+-  **Satellite NO₂ layer**: simulated Sentinel-5P NO₂ grid (live Google Earth Engine feed is on the roadmap)
 - **Feature importance visualization** — understand what drives AQI predictions
 - **Raw prediction table** — inspect per-cell predictions with all input features
 - ⚡ **Streamlit web app** — runs locally in one command
