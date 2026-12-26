@@ -5,19 +5,19 @@
   <img src="https://img.shields.io/badge/XGBoost-AA4A44?style=for-the-badge&logo=xgboost&logoColor=white"/>
   <img src="https://img.shields.io/badge/Streamlit-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white"/>
 </p>
-Predicts street-level air quality at **100m resolution** across Hyderabad including areas with **zero physical sensors** by fusing satellite NO₂ data with ground sensor readings using XGBoost regression.
+Predicts street-level air quality on a **~450m grid** across Hyderabad including areas with **zero physical sensors** by fusing satellite NO₂ data with ground sensor readings using XGBoost regression.
 
 ---
 
 ## Screenshots
 
 ### City AQI Heatmap
-![City AQI Heatmap — Hyderabad at 100m resolution](aqi_heatmap.png)
+![City AQI Heatmap — Hyderabad, ~450m grid](aqi_heatmap.png)
 *Interactive heatmap showing predicted AQI across Hyderabad. Orange = Moderate (101–200), Green = Good/Satisfactory. Blue pins = the 12 CPCB sensor station locations.*
 
 ### Feature Importance & Raw Prediction Data
 ![Feature Importance and Raw Prediction Data](aqi_feature_importance.png)
-*NO₂ satellite data (48%) and road density (27%) are the strongest predictors. The table shows raw per-cell predictions with all input features.*
+*Feature importances in the current code (`python model.py`): NO₂ 39%, wind speed 27%, elevation 25%, road density 9%. The table shows raw per-cell predictions with all input features. (Screenshot taken before the grid-bounds fix, so its numbers differ slightly.)*
 
 ---
 
@@ -40,12 +40,12 @@ Sentinel-5P Satellite (NO₂ data)
         +
 CPCB Ground Sensors (12 locations)
         ↓
-Feature Engineering per 100m grid cell:
-  • NO₂ concentration  →  48% feature importance
-  • Road density       →  27% feature importance
-  • Wind speed         →  13% feature importance
-  • Elevation          →   8% feature importance
-  • Hour of day        →   4% feature importance
+Feature Engineering per ~450m grid cell (60 × 60):
+  • NO₂ concentration  →  39% feature importance
+  • Wind speed         →  27% feature importance
+  • Elevation          →  25% feature importance
+  • Road density       →   9% feature importance
+  • Hour of day        →   0% (fixed at 10:00 for now)
         ↓
 XGBoost Regression Model
 (trained on sensor cells, predicts all 3,600 cells)
@@ -58,7 +58,7 @@ with Folium heatmap + sensor station panel
 
 ## Key Features
 
-- **City-wide AQI heatmap** at 100m spatial resolution across Hyderabad
+- **City-wide AQI heatmap** on a 60 × 60 grid (~450m cells) across Hyderabad
 -  **Sensor station panel**: AQI at all 12 CPCB station locations (currently simulated around each station's typical level)
 -  **ML-powered prediction** for sensor-absent areas using XGBoost
 -  **Satellite NO₂ layer**: simulated Sentinel-5P NO₂ grid (live Google Earth Engine feed is on the roadmap)
@@ -75,7 +75,7 @@ with Folium heatmap + sensor station panel
 | ML Model | XGBoost (Gradient Boosted Regression) |
 | Web App | Streamlit |
 | Map Visualization | Folium + Leaflet |
-| Geospatial Grid | NumPy (100m lat/lon grid) |
+| Geospatial Grid | NumPy (60 × 60 lat/lon grid) |
 | Data Processing | Pandas, NumPy |
 | Satellite Data | Sentinel-5P (simulated; production uses Google Earth Engine) |
 
@@ -111,14 +111,15 @@ Open `http://localhost:8501` in your browser.
 
 ## Results
 
-| Metric | Value |
+| Metric | Value (from `python model.py`) |
 |---|---|
-| Grid resolution | 100m × 100m |
+| Grid resolution | ~470m × 450m (0.25° × 0.25°, 60 × 60) |
 | Total grid cells | 3,600 |
 | CPCB training sensors | 12 |
-| Top predictor | NO₂ satellite data (48%) |
-| Highest AQI station | Nacharam — 173.2 (Moderate) |
-| Lowest AQI station | Gandipet — 55.5 (Satisfactory) |
+| Top predictor | NO₂ satellite data (39%) |
+| Highest AQI station | Nacharam: 170.3 (Moderate) |
+| Lowest AQI station | KBR Park: 40.1 (Good) |
+| Training MAE | 0.03 AQI (on the 12 training sensors, not a held-out score) |
 
 ---
 
