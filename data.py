@@ -3,8 +3,10 @@ import pandas as pd
 
 np.random.seed(42)
 
-HYD_LAT_MIN, HYD_LAT_MAX = 17.30, 17.50
-HYD_LON_MIN, HYD_LON_MAX = 78.40, 78.60
+# Bounds cover all 12 CPCB sensors (Bahadurpally in the north, Gandipet in the west)
+# with a small margin, so every training sensor maps to a cell under it.
+HYD_LAT_MIN, HYD_LAT_MAX = 17.30, 17.55
+HYD_LON_MIN, HYD_LON_MAX = 78.35, 78.60
 GRID_SIZE = 60
 
 SENSOR_LOCATIONS = [

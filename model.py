@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 from xgboost import XGBRegressor
 from sklearn.metrics import mean_absolute_error
-from data import get_sensor_readings
+from data import get_sensor_readings, HYD_LAT_MIN, HYD_LAT_MAX, HYD_LON_MIN, HYD_LON_MAX
 from features import build_feature_grid
 
 FEATURES = ["no2", "road_density", "elevation", "wind_speed", "hour_of_day"]
@@ -11,12 +11,29 @@ def find_nearest_cell(grid_df, lat, lon):
     dist = np.sqrt((grid_df["lat"] - lat)**2 + (grid_df["lon"] - lon)**2)
     return dist.idxmin()
 
+def check_sensors_inside_grid(sensors):
+    """Fail loudly if a sensor lies outside the grid.
+
+    find_nearest_cell would otherwise snap it to an edge cell, so the model
+    would train on features from a different place than the sensor.
+    """
+    outside = sensors[
+        ~sensors["lat"].between(HYD_LAT_MIN, HYD_LAT_MAX)
+        | ~sensors["lon"].between(HYD_LON_MIN, HYD_LON_MAX)
+    ]
+    if len(outside):
+        raise ValueError(
+            f"Sensors outside the grid bounds: {', '.join(outside['name'])}. "
+            "Widen HYD_LAT_*/HYD_LON_* in data.py."
+        )
+
 def train_and_predict():
     print("Building feature grid...")
     grid_df = build_feature_grid()
 
     print("Loading sensor readings...")
     sensors = get_sensor_readings()
+    check_sensors_inside_grid(sensors)
 
     train_rows = []
     for _, sensor in sensors.iterrows():
