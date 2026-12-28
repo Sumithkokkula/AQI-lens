@@ -27,6 +27,45 @@ def check_sensors_inside_grid(sensors):
             "Widen HYD_LAT_*/HYD_LON_* in data.py."
         )
 
+def make_model():
+    return XGBRegressor(
+        n_estimators=300,
+        max_depth=4,
+        learning_rate=0.05,
+        subsample=0.8,
+        colsample_bytree=0.8,
+        random_state=42,
+        verbosity=0,
+    )
+
+def leave_one_out(train_df):
+    """Hold out each sensor in turn, train on the other 11, predict the one left out.
+
+    Training MAE on 12 points mostly measures memorization. This answers the
+    question the project cares about: how well does the model predict AQI at
+    a place it has no sensor for? The baseline predicts the mean AQI of the
+    other 11 sensors, so the model has to beat a guess that ignores features.
+    """
+    rows = []
+    for i in train_df.index:
+        train, test = train_df.drop(index=i), train_df.loc[[i]]
+        model = make_model()
+        model.fit(train[FEATURES], train["aqi"])
+        pred = float(model.predict(test[FEATURES])[0])
+        rows.append({
+            "sensor":   test["sensor_name"].iloc[0],
+            "actual":   float(test["aqi"].iloc[0]),
+            "model":    pred,
+            "baseline": float(train["aqi"].mean()),
+        })
+    res = pd.DataFrame(rows)
+    model_mae = mean_absolute_error(res["actual"], res["model"])
+    base_mae = mean_absolute_error(res["actual"], res["baseline"])
+    print("\nLeave-one-out validation (each sensor predicted by a model that never saw it):")
+    print(res.round(1).to_string(index=False))
+    print(f"Leave-one-out MAE: {model_mae:.1f} AQI | mean-of-other-sensors baseline: {base_mae:.1f} AQI\n")
+    return model_mae, base_mae, res
+
 def train_and_predict():
     print("Building feature grid...")
     grid_df = build_feature_grid()
@@ -47,16 +86,10 @@ def train_and_predict():
     X_train = train_df[FEATURES]
     y_train = train_df["aqi"]
 
+    leave_one_out(train_df)
+
     print(f"Training XGBoost on {len(X_train)} sensor locations...")
-    model = XGBRegressor(
-        n_estimators=300,
-        max_depth=4,
-        learning_rate=0.05,
-        subsample=0.8,
-        colsample_bytree=0.8,
-        random_state=42,
-        verbosity=0,
-    )
+    model = make_model()
     model.fit(X_train, y_train)
 
     train_preds = model.predict(X_train)
