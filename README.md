@@ -120,11 +120,16 @@ Open `http://localhost:8501` in your browser.
 | Highest AQI station | Nacharam: 170.3 (Moderate) |
 | Lowest AQI station | KBR Park: 40.1 (Good) |
 | Training MAE | 0.03 AQI (on the 12 training sensors, not a held-out score) |
+| Leave-one-out MAE | 35.0 AQI (each sensor predicted by a model trained on the other 11) |
+| Baseline MAE | 34.6 AQI (predict the mean of the other 11 sensors) |
+
+**What the validation shows:** on locations it hasn't seen, the model doesn't yet beat the mean baseline (35.0 vs 34.6 AQI). The biggest misses are the two cleanest stations: KBR Park (actual 40.1, predicted 151.4) and Gandipet (actual 42.4, predicted 110.2). With 12 training points and simulated features, the model fits the training sensors almost exactly (MAE 0.03) but doesn't generalize. `python model.py` prints the full per-sensor table.
 
 ---
 
 ## Future Improvements
 
+- [ ] Beat the mean baseline in leave-one-out validation (currently 35.0 vs 34.6 AQI)
 - [ ] Integrate live Sentinel-5P data via Google Earth Engine API
 - [ ] Add temporal forecasting (predict AQI 24h ahead)
 - [ ] Deploy on Streamlit Cloud / Hugging Face Spaces
