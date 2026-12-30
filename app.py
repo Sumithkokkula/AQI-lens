@@ -145,7 +145,7 @@ st.subheader("Raw prediction data")
 display_cols = ["lat", "lon", "no2", "road_density", "elevation", "wind_speed", "predicted_aqi"]
 st.dataframe(
     grid_df[display_cols].sample(200, random_state=42).sort_values("predicted_aqi", ascending=False),
-    use_container_width=True,
+    width="stretch",
     height=300,
 )
 
