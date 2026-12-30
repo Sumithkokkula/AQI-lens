@@ -4,8 +4,7 @@ import numpy as np
 import folium
 from streamlit_folium import st_folium
 from data import get_sensor_readings, aqi_category
-from model import train_and_predict
-import os
+from model import FEATURES, train_and_predict
 st.set_page_config(
     page_title="AQI Lens — Hyderabad",
     page_icon="🌿",
@@ -25,18 +24,19 @@ def aqi_color(aqi):
     if aqi <= 200:  return "#f39c12"
     if aqi <= 300:  return "#e74c3c"
     return "#8e44ad"
+@st.cache_resource(show_spinner=False)
 def load_data():
-    if os.path.exists("predictions.csv"):
-        grid_df = pd.read_csv("predictions.csv")
-        sensors = get_sensor_readings()
-        return grid_df, sensors
-    return train_and_predict()[:2] 
+    # Train once per server process and keep the model, so the sensors and
+    # feature importances shown always come from the same run as the grid.
+    # (The old predictions.csv cache could be stale, and it re-drew sensor
+    # readings that didn't match the ones the model was trained on.)
+    return train_and_predict()
 
 st.title("AQI Lens — Hyderabad")
 st.caption("Hyperlocal air quality predictions at 100m resolution using satellite NO₂ data + XGBoost")
 
 with st.spinner("Running model and loading predictions..."):
-    grid_df, sensors = load_data()
+    grid_df, sensors, model = load_data()
 
 city_avg = round(grid_df["predicted_aqi"].mean(), 1)
 worst_aqi = round(grid_df["predicted_aqi"].max(), 1)   
@@ -116,21 +116,23 @@ with right:
 
     st.markdown("---")
     st.subheader("Feature importance")
-    importance_data = {
-        "NO₂ (satellite)": 0.48,
-        "Road density":     0.27,
-        "Wind speed":       0.13,
-        "Elevation":        0.08,
-        "Hour of day":      0.04,
+    labels = {
+        "no2":          "NO₂ (satellite)",
+        "road_density": "Road density",
+        "wind_speed":   "Wind speed",
+        "elevation":    "Elevation",
+        "hour_of_day":  "Hour of day",
     }
-    for feature, score in importance_data.items():
+    importance_data = dict(zip(FEATURES, model.feature_importances_))
+    for key, score in sorted(importance_data.items(), key=lambda kv: -kv[1]):
+        feature = labels.get(key, key)
         st.markdown(f"""
         <div style="margin-bottom:6px;">
             <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:2px;">
-                <span>{feature}</span><span>{int(score*100)}%</span>
+                <span>{feature}</span><span>{round(score*100)}%</span>
             </div>
             <div style="background:#f0f0f0;border-radius:4px;height:6px;">
-                <div style="background:#378ADD;width:{int(score*100)}%;height:6px;border-radius:4px;"></div>
+                <div style="background:#378ADD;width:{round(score*100)}%;height:6px;border-radius:4px;"></div>
             </div>
         </div>
         """, unsafe_allow_html=True)
