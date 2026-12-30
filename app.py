@@ -38,16 +38,17 @@ st.caption("Hyperlocal air quality predictions at 100m resolution using satellit
 with st.spinner("Running model and loading predictions..."):
     grid_df, sensors, model = load_data()
 
-city_avg = round(grid_df["predicted_aqi"].mean(), 1)
-worst_aqi = round(grid_df["predicted_aqi"].max(), 1)   
-best_aqi  = round(grid_df["predicted_aqi"].min(), 1)
-worst_loc = sensors.loc[sensors["aqi"].idxmax(), "name"]
-best_loc  = sensors.loc[sensors["aqi"].idxmin(), "name"]
+# Show each station's own AQI next to its name. (Previously the value was
+# the min/max grid cell while the label named the min/max station, so the
+# number and the place didn't belong together.)
+city_avg = round(float(grid_df["predicted_aqi"].mean()), 1)
+best  = sensors.loc[sensors["aqi"].idxmin()]
+worst = sensors.loc[sensors["aqi"].idxmax()]
 
 col1, col2, col3, col4 = st.columns(4)
-col1.metric("City average AQI", city_avg, delta=None)
-col2.metric("Best area",  f"{best_aqi}",  delta=best_loc,  delta_color="off")
-col3.metric("Worst area", f"{worst_aqi}", delta=worst_loc, delta_color="off")
+col1.metric("City average AQI (predicted)", f"{city_avg}", delta=None)
+col2.metric("Cleanest station",  f"{best['aqi']:.1f}",  delta=best["name"],  delta_color="off")
+col3.metric("Most polluted station", f"{worst['aqi']:.1f}", delta=worst["name"], delta_color="off")
 col4.metric("Grid cells predicted", f"{len(grid_df):,}")
 
 st.markdown("---")
