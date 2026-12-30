@@ -3,7 +3,9 @@ import pandas as pd
 import numpy as np 
 import folium
 from streamlit_folium import st_folium
-from data import get_sensor_readings, aqi_category
+from data import (
+    GRID_SIZE, HYD_LAT_MAX, HYD_LAT_MIN, HYD_LON_MAX, HYD_LON_MIN, aqi_category,
+)
 from model import FEATURES, train_and_predict
 st.set_page_config(
     page_title="AQI Lens — Hyderabad",
@@ -33,7 +35,7 @@ def load_data():
     return train_and_predict()
 
 st.title("AQI Lens — Hyderabad")
-st.caption("Hyperlocal air quality predictions at 100m resolution using satellite NO₂ data + XGBoost")
+st.caption(f"Air quality predictions on a {GRID_SIZE} × {GRID_SIZE} grid (~450m cells) from simulated satellite NO₂ + XGBoost")
 
 with st.spinner("Running model and loading predictions..."):
     grid_df, sensors, model = load_data()
@@ -58,7 +60,7 @@ with left:
     st.subheader("City AQI heatmap")
 
     m = folium.Map(
-        location=[17.40, 78.48],
+        location=[(HYD_LAT_MIN + HYD_LAT_MAX) / 2, (HYD_LON_MIN + HYD_LON_MAX) / 2],
         zoom_start=12,
         tiles="CartoDB positron",
     )
