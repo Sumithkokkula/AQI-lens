@@ -4,6 +4,7 @@
   <img src="https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white"/>
   <img src="https://img.shields.io/badge/XGBoost-AA4A44?style=for-the-badge&logo=xgboost&logoColor=white"/>
   <img src="https://img.shields.io/badge/Streamlit-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white"/>
+  <a href="https://github.com/Sumithkokkula/aqi-lens/actions/workflows/tests.yml"><img src="https://github.com/Sumithkokkula/aqi-lens/actions/workflows/tests.yml/badge.svg"/></a>
 </p>
 Predicts street-level air quality on a **~450m grid** across Hyderabad including areas with **zero physical sensors** by fusing satellite NO₂ data with ground sensor readings using XGBoost regression.
 
@@ -62,7 +63,8 @@ with Folium heatmap + sensor station panel
 -  **Sensor station panel**: AQI at all 12 CPCB station locations (currently simulated around each station's typical level)
 -  **ML-powered prediction** for sensor-absent areas using XGBoost
 -  **Satellite NO₂ layer**: simulated Sentinel-5P NO₂ grid (live Google Earth Engine feed is on the roadmap)
-- **Feature importance visualization** — understand what drives AQI predictions
+- **CPCB AQI categories**: all six bands, from Good (0–50) to Severe (401–500)
+- **Feature importance visualization**: read from the trained model
 - **Raw prediction table** — inspect per-cell predictions with all input features
 - ⚡ **Streamlit web app** — runs locally in one command
 
@@ -89,7 +91,9 @@ aqi-lens/
 ├── model.py        # XGBoost training + prediction pipeline
 ├── features.py     # Grid generation + feature engineering
 ├── data.py         # CPCB sensor data + NO₂ grid simulation
-└── requirements.txt
+├── tests/          # pytest suite (run in CI on every push)
+├── requirements.txt
+└── requirements-dev.txt
 ```
 
 ---
@@ -106,6 +110,15 @@ streamlit run app.py
 ```
 
 Open `http://localhost:8501` in your browser.
+
+### Run the tests
+
+```bash
+pip install -r requirements-dev.txt
+pytest -v
+```
+
+The 17 tests check the AQI category boundaries, that every sensor lies inside the grid, nearest-cell lookup and leave-one-out validation. GitHub Actions runs them on every push.
 
 ---
 
