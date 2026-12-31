@@ -41,11 +41,13 @@ def get_sensor_readings():
     return pd.DataFrame(rows)
 
 def aqi_category(aqi):
+    """CPCB National AQI category (six bands, 0-500)."""
     if aqi <= 50:   return "Good"
     if aqi <= 100:  return "Satisfactory"
     if aqi <= 200:  return "Moderate"
     if aqi <= 300:  return "Poor"
-    return "Very Poor"
+    if aqi <= 400:  return "Very Poor"
+    return "Severe"
 
 def get_no2_grid():
     lats = np.linspace(HYD_LAT_MIN, HYD_LAT_MAX, GRID_SIZE)

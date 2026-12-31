@@ -25,7 +25,8 @@ def aqi_color(aqi):
     if aqi <= 100:  return "#a8d08d"
     if aqi <= 200:  return "#f39c12"
     if aqi <= 300:  return "#e74c3c"
-    return "#8e44ad"
+    if aqi <= 400:  return "#8e44ad"
+    return "#7b1d1d"
 @st.cache_resource(show_spinner=False)
 def load_data():
     # Train once per server process and keep the model, so the sensors and
@@ -94,7 +95,8 @@ with left:
         <span style="color:#a8d08d">&#9632;</span> Satisfactory (51–100)<br>
         <span style="color:#f39c12">&#9632;</span> Moderate (101–200)<br>
         <span style="color:#e74c3c">&#9632;</span> Poor (201–300)<br>
-        <span style="color:#8e44ad">&#9632;</span> Very Poor (300+)<br>
+        <span style="color:#8e44ad">&#9632;</span> Very Poor (301–400)<br>
+        <span style="color:#7b1d1d">&#9632;</span> Severe (401–500)<br>
         <span style="color:#3388ff">&#9632;</span> Sensor station
     </div>
     """
