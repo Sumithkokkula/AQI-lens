@@ -6,7 +6,7 @@
   <img src="https://img.shields.io/badge/Streamlit-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white"/>
   <a href="https://github.com/Sumithkokkula/aqi-lens/actions/workflows/tests.yml"><img src="https://github.com/Sumithkokkula/aqi-lens/actions/workflows/tests.yml/badge.svg"/></a>
 </p>
-Predicts street-level air quality on a **~450m grid** across Hyderabad including areas with **zero physical sensors** by fusing satellite NO₂ data with ground sensor readings using XGBoost regression.
+Predicts street-level air quality on a 450m grid across Hyderabad including areas with **zero physical sensors** by fusing satellite NO₂ data with ground sensor readings using XGBoost regression.
 
 ---
 
