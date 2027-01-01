@@ -6,7 +6,7 @@
   <img src="https://img.shields.io/badge/Streamlit-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white"/>
   <a href="https://github.com/Sumithkokkula/aqi-lens/actions/workflows/tests.yml"><img src="https://github.com/Sumithkokkula/aqi-lens/actions/workflows/tests.yml/badge.svg"/></a>
 </p>
-Predicts street-level air quality on a 450m grid across Hyderabad including areas with **zero physical sensors** by fusing satellite NO₂ data with ground sensor readings using XGBoost regression.
+Predicts street-level air quality on a 450m grid across Hyderabad including areas with zero physical sensors by fusing satellite NO₂ data with ground sensor readings using XGBoost regression.
 
 ---
 
@@ -24,13 +24,13 @@ Predicts street-level air quality on a 450m grid across Hyderabad including area
 
 ## The Problem
 
-Hyderabad has ~12 government air quality sensors for a city of **10 million people**. That means most streets have no idea what their air quality actually is — yet people commute, exercise, and live in areas with potentially hazardous pollution.
+Hyderabad has ~12 government air quality sensors for a city of 10 million people. That means most streets have no idea what their air quality actually is — yet people commute, exercise, and live in areas with potentially hazardous pollution.
 
 ---
 
 ## The Solution
 
-AQI Lens builds a **3,600-cell geospatial grid** over the city and predicts AQI for every cell — including those far from any sensor — using a geography-aware ML model. Not simple distance interpolation, but feature-rich spatial prediction accounting for roads, terrain, and wind.
+AQI Lens builds a 3,600-cell geospatial grid over the city and predicts AQI for every cell — including those far from any sensor — using a geography-aware ML model. Not simple distance interpolation, but feature-rich spatial prediction accounting for roads, terrain, and wind.
 
 ---
 
